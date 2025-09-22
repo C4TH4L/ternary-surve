@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ternary Plot Survey</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+  <h1>Ternary Value Survey</h1>
+  
+  <div>
+    <h2>Present Day</h2>
+    <div id="present-plot" style="width:600px;height:600px;"></div>
+    <form action="/submit" method="POST">
+      <input type="hidden" name="plot_type" value="present">
+      <input type="hidden" id="present-social" name="social">
+      <input type="hidden" id="present-environmental" name="environmental">
+      <input type="hidden" id="present-physical" name="physical">
+      <button type="submit">Submit Present Response</button>
+    </form>
+  </div>
+
+  <div>
+    <h2>Year 2075</h2>
+    <div id="future-plot" style="width:600px;height:600px;"></div>
+    <form action="/submit" method="POST">
+      <input type="hidden" name="plot_type" value="future">
+      <input type="hidden" id="future-social" name="social">
+      <input type="hidden" id="future-environmental" name="environmental">
+      <input type="hidden" id="future-physical" name="physical">
+      <button type="submit">Submit Future Response</button>
+    </form>
+  </div>
+
+  <script>
+    function setupPlot(divId, socialId, envId, physId) {
+      let data = [{
+        type: 'scatterternary',
+        mode: 'markers',
+        a: [], b: [], c: [],
+        marker: { size: 10, color: 'red' }
+      }];
+
+      let layout = {
+        ternary: {
+          sum: 1,
+          aaxis: { title: "Social Health" },
+          baxis: { title: "Environmental Health" },
+          caxis: { title: "Physical Health" }
+        }
+      };
+
+      Plotly.newPlot(divId, data, layout);
+
+      let plot = document.getElementById(divId);
+      plot.on('plotly_click', function(evt){
+        let a = evt.points[0].a;
+        let b = evt.points[0].b;
+        let c = evt.points[0].c;
+
+        // Update hidden inputs
+        document.getElementById(socialId).value = a;
+        document.getElementById(envId).value = b;
+        document.getElementById(physId).value = c;
+
+        // Update plot
+        Plotly.react(divId, [{
+          type: 'scatterternary',
+          mode: 'markers',
+          a: [a], b: [b], c: [c],
+          marker: { size: 12, color: 'blue' }
+        }], layout);
+      });
+    }
+
+    setupPlot("present-plot", "present-social", "present-environmental", "present-physical");
+    setupPlot("future-plot", "future-social", "future-environmental", "future-physical");
+  </script>
+</body>
+</html>
